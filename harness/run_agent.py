@@ -307,6 +307,7 @@ class Agent:
         self.messages = []
         self.image_turn = {}  # message index -> model turn the images belong to
         self.cost = 0.0
+        self.lost_s = 0.0  # wall time lost to failed/retried API requests (network), excluded from the run's time
         self.tokens = {"prompt": 0, "completion": 0}
         self.log = open(os.path.join(self.run_dir, "transcript.jsonl"), "w")
 
@@ -407,6 +408,7 @@ class Agent:
             body["temperature"] = self.a.temperature
         data = json.dumps(body).encode()
         for attempt in range(6):
+            t_attempt = time.time()
             headers = {"Content-Type": "application/json"}
             if self.key:
                 headers["Authorization"] = f"Bearer {self.key}"
@@ -430,6 +432,9 @@ class Agent:
                 if isinstance(e, urllib.error.HTTPError) and e.code in (400, 401, 402, 403, 404):
                     raise ModelAPIError(f"HTTP {e.code}: {detail}")
                 time.sleep(min(60, 3 * 2**attempt))
+                # time lost to a failed request + its retry wait is not the model's time
+                self.lost_s += time.time() - t_attempt
+                self.record("api_failure", attempt=attempt + 1, detail=detail[:300], lost_s=round(time.time() - t_attempt, 1))
         raise ModelAPIError("OpenRouter kept failing")
 
     # -------------------------------------------------- episode
@@ -507,7 +512,7 @@ class Agent:
                     stop_reason = f"simulator error: {e}"[:400]
                     self.say("stopping:", stop_reason)
                     break
-            if time.time() - t0 > a.time_limit:
+            if time.time() - t0 - self.lost_s > a.time_limit:
                 self.say("time limit reached")
                 stop_reason = "time limit"
                 break
@@ -530,6 +535,8 @@ class Agent:
             "model_summary": summary,
             "turns": turn,
             "wall_s": round(time.time() - t0, 1),
+            "active_s": round(time.time() - t0 - self.lost_s, 1),
+            "api_lost_s": round(self.lost_s, 1),
             "cost_usd": round(self.cost, 4),
             "tokens": self.tokens,
             "evaluation": result,

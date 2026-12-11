@@ -1,0 +1,55 @@
+{
+  "model": "minimax/minimax-m3.1-flash",
+  "task": "sandwich",
+  "finished_by_model": true,
+  "stop_reason": "model called finish",
+  "model_summary": "Built the sandwich on the white plate in the required order: bottom bread slice placed on the plate (suction cup), then ham (pink), then cheese (orange), then lettuce (green), then the second bread slice on top. Each thin slice was picked with the 18 mm suction cup (verified \"sealed (strong vacuum)\" before each lift) and released onto the stack, using the close-up camera views to confirm placement. Final verification zooms show the plate with bottom bread \u2192 ham \u2192 cheese \u2192 lettuce \u2192 top bread.",
+  "turns": 49,
+  "wall_s": 1339.8,
+  "cost_usd": 0.0733,
+  "tokens": {
+    "prompt": 1981059,
+    "completion": 38318
+  },
+  "evaluation": {
+    "base_slice": "bread_bottom",
+    "bottom_bread_on_plate": true,
+    "ham_on_bottom_bread": true,
+    "cheese_on_bottom_bread": true,
+    "lettuce_on_bottom_bread": true,
+    "top_bread_on_stack": true,
+    "fillings_in_order_ham_cheese_lettuce": true,
+    "score": 1.0,
+    "success": true,
+    "positions": {
+      "bread_bottom": [
+        0.2117,
+        0.0035,
+        0.0161
+      ],
+      "bread_top": [
+        0.2056,
+        0.002,
+        0.0369
+      ],
+      "ham": [
+        0.2149,
+        -0.0102,
+        0.0225
+      ],
+      "cheese": [
+        0.216,
+        -0.0007,
+        0.0255
+      ],
+      "lettuce": [
+        0.2131,
+        -0.0005,
+        0.0275
+      ]
+    }
+  },
+  "api_lost_s": 603.0,
+  "active_s": 736.8,
+  "timing_note": "One OpenRouter request hit an SSL handshake timeout (600 s) before a successful retry; that time (+3 s retry wait) is excluded from active_s. Recorded after the run (the harness now tracks this automatically)."
+}

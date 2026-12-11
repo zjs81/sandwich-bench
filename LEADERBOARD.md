@@ -7,10 +7,12 @@ scene, servo and camera calibration errors, image noise. Ranked by score, then c
 | # | Model | Score | Layers | Order ok | Looks (human) | Turns | Time | Cost | Claimed done | Run | Video |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | tencent/hy4-flash | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★☆☆ 3/5 | 30 | 5.7 min | $0.008 | yes ✅ | [`hy4-flash-sandwich`](examples/hy4-flash-sandwich) | [▶ mp4](examples/hy4-flash-sandwich/animation_eevee.mp4) |
-| 2 | anthropic/claude-haiku-5.5 | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★★★ 5/5 | 33 | 11.9 min | $0.090 | yes ✅ | [`haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) | [▶ mp4](examples/haiku-5.5-sandwich/animation.mp4) |
-| 3 | deepseek/deepseek-v4.1-flash-1017 | **3/5** | 🟩🟩🟩⬜⬜ | ❌ | ★★★★☆ 4/5 | 71 | 13.9 min | $0.071 | yes ⚠️ (wrong) | [`deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) | [▶ mp4](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4) |
+| 2 | minimax/minimax-m3.1-flash | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★★★ 5/5 | 49 | 12.3 min | $0.073 | yes ✅ | [`minimax-m3.1-flash-sandwich`](examples/minimax-m3.1-flash-sandwich) | [▶ mp4](examples/minimax-m3.1-flash-sandwich/animation_eevee.mp4) |
+| 3 | anthropic/claude-haiku-5.5 | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★★★ 5/5 | 33 | 11.9 min | $0.090 | yes ✅ | [`haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) | [▶ mp4](examples/haiku-5.5-sandwich/animation.mp4) |
+| 4 | deepseek/deepseek-v4.1-flash-1017 | **3/5** | 🟩🟩🟩⬜⬜ | ❌ | ★★★★☆ 4/5 | 71 | 13.9 min | $0.071 | yes ⚠️ (wrong) | [`deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) | [▶ mp4](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4) |
 
 Layers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.
+"Time" excludes time lost to failed or retried API requests (network problems are not the model's time).
 "Claimed done": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.
 "Looks (human)": a human rating of how well put together the finished sandwich looks (alignment,
 neatness, nothing hanging off), judged by eye from the final render. It is subjective and does not
@@ -21,6 +23,7 @@ affect the ranking, which uses the physics score. Stored per run in `human_ratin
 | Model | Reasoning | Tool calls | Suction holds (sealed) | Gripper holds (gripping) | Input tokens | Output tokens | Stop reason |
 |---|---|---|---|---|---|---|---|
 | tencent/hy4-flash | high | 33 | 5 (4) | 0 (0) | 526,823 | 8,931 | model called finish |
+| minimax/minimax-m3.1-flash | high | 56 | 6 (4) | 0 (0) | 1,981,059 | 38,318 | model called finish |
 | anthropic/claude-haiku-5.5 | high | 85 | 15 (5) | 0 (0) | 763,158 | 28,390 | model called finish |
 | deepseek/deepseek-v4.1-flash-1017 | high | 86 | 4 (2) | 3 (3) | 4,751,996 | 98,599 | model called finish |
 

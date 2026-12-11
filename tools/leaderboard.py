@@ -54,7 +54,7 @@ def load(run):
         "order": bool(ev.get("fillings_in_order_ham_cheese_lettuce")),
         "turns": res.get("turns"),
         "calls": calls,
-        "wall_min": round(res.get("wall_s", 0) / 60, 1),
+        "wall_min": round(res.get("active_s", res.get("wall_s", 0)) / 60, 1),  # excludes time lost to API/network failures
         "cost": res.get("cost_usd"),
         "tok_in": res.get("tokens", {}).get("prompt", 0),
         "tok_out": res.get("tokens", {}).get("completion", 0),
@@ -97,6 +97,7 @@ def main():
             f"| {i} | {e['model']} | **{e['passed']}/5** | {layers} | {mark(e['order'])} | {stars(e['beauty'])} | {e['turns']} | {e['wall_min']} min | {cost} | {claim} | [`{os.path.basename(e['run'])}`]({e['run']}) | {f"[▶ mp4]({e['video']})" if e['video'] else "–"} |"
         )
     L.append("\nLayers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.")
+    L.append("\"Time\" excludes time lost to failed or retried API requests (network problems are not the model's time).")
     L.append("\"Claimed done\": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.")
     L.append("\"Looks (human)\": a human rating of how well put together the finished sandwich looks (alignment,")
     L.append("neatness, nothing hanging off), judged by eye from the final render. It is subjective and does not")
