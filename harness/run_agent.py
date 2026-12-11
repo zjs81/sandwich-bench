@@ -108,10 +108,16 @@ class SimClient:
             raise SystemExit(f"Could not connect to the simulator at {host}:{port}. Start it with: ./run_blender.sh -- --task <task> --agent")
         self.f = self.sock.makefile("rwb")
         self.n = 0
+        tok_file = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.join(os.path.expanduser("~"), ".cache"), "sandwich-bench", "agent_token")
+        try:
+            with open(tok_file) as fh:
+                self.token = fh.read().strip()
+        except OSError:
+            raise SystemExit(f"No agent token at {tok_file}: start the simulator with --agent first.")
 
     def call(self, cmd, **args):
         self.n += 1
-        self.f.write((json.dumps({"id": self.n, "cmd": cmd, "args": args}) + "\n").encode())
+        self.f.write((json.dumps({"id": self.n, "cmd": cmd, "args": args, "token": self.token}) + "\n").encode())
         self.f.flush()
         r = json.loads(self.f.readline())
         if not r.get("ok"):

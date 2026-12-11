@@ -286,7 +286,14 @@ def handle(req, out):
         yield from _run_frames(sim, 0.5)
         out["result"] = robot_state(sim)
     elif cmd == "save_recording":
-        out["result"] = {"path": sim.save_recording(args["path"])}
+        # only inside <repo>/harness/runs, only .npz: never an arbitrary path from the client
+        runs = os.path.realpath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "harness", "runs"))
+        target = os.path.realpath(str(args.get("path", "")))
+        if not target.endswith(".npz") or os.path.commonpath([runs, target]) != runs:
+            out["error"] = "recordings can only be saved as .npz inside harness/runs"
+        else:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            out["result"] = {"path": sim.save_recording(target)}
     elif cmd == "state":
         out["result"] = robot_state(sim)
     elif cmd == "observe":
@@ -331,7 +338,32 @@ def handle(req, out):
 
 
 # ------------------------------------------------------------------ transport
+def token_path():
+    """Per-user private location (XDG runtime dir is 0700 tmpfs); the repo's drive may not honour chmod."""
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.join(os.path.expanduser("~"), ".cache")
+    d = os.path.join(base, "sandwich-bench")
+    os.makedirs(d, mode=0o700, exist_ok=True)
+    os.chmod(d, 0o700)
+    return os.path.join(d, "agent_token")
+
+
+TOKEN_FILE = token_path()
+
+
+def _make_token():
+    """Random per-session token in an owner-only file; clients must send it with every request."""
+    import secrets
+
+    tok = secrets.token_hex(24)
+    fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(tok)
+    os.chmod(TOKEN_FILE, 0o600)
+    return tok
+
+
 def _serve(port):
+    token = _make_token()
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", port))
@@ -344,6 +376,12 @@ def _serve(port):
         try:
             for line in f:
                 req = json.loads(line)
+                import hmac
+
+                if not hmac.compare_digest(str(req.get("token", "")), token):
+                    f.write((json.dumps({"id": req.get("id"), "ok": False, "error": "unauthorized"}) + "\n").encode())
+                    f.flush()
+                    break
                 done = threading.Event()
                 box = {"req": req, "out": {}, "done": done}
                 _requests.put(box)

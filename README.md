@@ -20,15 +20,15 @@ recorded physics, rendered with Cycles. Full run: [`examples/haiku-5.5-sandwich`
 ## How it works
 
 ```mermaid
-flowchart LR
-    M["Vision-language model<br/>(any OpenRouter model with images + tool calling)"]
-    H["Harness<br/>harness/run_agent.py"]
-    S["Agent server inside Blender<br/>blender/agent_server.py"]
-    P["MuJoCo physics<br/>blender/sim_core.py"]
-    R["Cycles / OptiX renders<br/>two calibrated cameras"]
+flowchart TD
+    M["AI model<br/>(OpenRouter, images + tools)"]
+    H["Harness<br/>run_agent.py"]
+    S["Agent server in Blender<br/>agent_server.py"]
+    P["MuJoCo physics"]
+    R["Cycles renders<br/>(2 cameras)"]
     M -- "tool calls" --> H
-    H -- "images + tool results" --> M
-    H -- "JSON over localhost TCP" --> S
+    H -- "images + results" --> M
+    H -- "JSON over localhost" --> S
     S --> P
     S --> R
 ```
@@ -247,7 +247,8 @@ blender --python blender/render_recording.py -- --run harness/runs/<run> --gui  
 
 ## Toward a real robot
 
-The harness only talks to the simulator through a small JSON protocol over localhost: `move`,
+The harness only talks to the simulator through a small JSON protocol over localhost (authenticated by a
+per-session token stored in a private per-user folder): `move`,
 `gripper`, `suction`, `hold`, `release`, `triangulate`, `observe`, `state` (see
 `blender/agent_server.py`). The skills use the robot's own URDF and the readings a real SO-101 provides.
 A real-hardware backend would implement the same commands with:
