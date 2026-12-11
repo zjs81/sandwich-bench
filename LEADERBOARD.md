@@ -4,14 +4,17 @@ Task: build bread → ham → cheese → lettuce → bread on the plate with the
 suction cup), seeing only two camera images and real-robot sensor readings. Realism on: randomised
 scene, servo and camera calibration errors, image noise. Ranked by score, then cost, then turns.
 
-| # | Model | Score | Layers | Order ok | Turns | Time | Cost | Claimed done | Run | Video |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | tencent/hy4-flash | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | 30 | 5.7 min | $0.008 | yes ✅ | [`hy4-flash-sandwich`](examples/hy4-flash-sandwich) | [▶ mp4](examples/hy4-flash-sandwich/animation_eevee.mp4) |
-| 2 | anthropic/claude-haiku-5.5 | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | 33 | 11.9 min | $0.090 | yes ✅ | [`haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) | [▶ mp4](examples/haiku-5.5-sandwich/animation.mp4) |
-| 3 | deepseek/deepseek-v4.1-flash-1017 | **3/5** | 🟩🟩🟩⬜⬜ | ❌ | 71 | 13.9 min | $0.071 | yes ⚠️ (wrong) | [`deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) | [▶ mp4](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4) |
+| # | Model | Score | Layers | Order ok | Looks (human) | Turns | Time | Cost | Claimed done | Run | Video |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | tencent/hy4-flash | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★☆☆ 3/5 | 30 | 5.7 min | $0.008 | yes ✅ | [`hy4-flash-sandwich`](examples/hy4-flash-sandwich) | [▶ mp4](examples/hy4-flash-sandwich/animation_eevee.mp4) |
+| 2 | anthropic/claude-haiku-5.5 | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | ★★★★★ 5/5 | 33 | 11.9 min | $0.090 | yes ✅ | [`haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) | [▶ mp4](examples/haiku-5.5-sandwich/animation.mp4) |
+| 3 | deepseek/deepseek-v4.1-flash-1017 | **3/5** | 🟩🟩🟩⬜⬜ | ❌ | ★★★★☆ 4/5 | 71 | 13.9 min | $0.071 | yes ⚠️ (wrong) | [`deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) | [▶ mp4](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4) |
 
 Layers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.
 "Claimed done": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.
+"Looks (human)": a human rating of how well put together the finished sandwich looks (alignment,
+neatness, nothing hanging off), judged by eye from the final render. It is subjective and does not
+affect the ranking, which uses the physics score. Stored per run in `human_rating.json`.
 
 ## Details
 
@@ -26,6 +29,7 @@ Layers, left to right: bottom bread on plate · ham · cheese · lettuce · top 
 * Use the default harness settings (`./run_agent.sh <model> sandwich`, realism on, 100 turns max,
   640×480 views with close-ups, full history). Runs with `--no-realism`, `--view-size`, `--no-closeups`
   or `--max-history-turns` go in a separate table.
+* Optionally add a `human_rating.json` (`{"beauty": 1-5, "scale": 5, ...}`) after looking at the final render.
 * Add the run folder's `result.json`, `transcript.jsonl` and (optionally) a video under `examples/`, then
   regenerate this file with `python3 tools/leaderboard.py`.
 * Results from earlier simulator builds (before the physical suction tool and grasp fixes) are not

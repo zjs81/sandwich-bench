@@ -158,7 +158,8 @@ checks that pass:
 4. The lettuce is on that bread.
 5. The second bread slice is on top of the stack.
 
-Whether the fillings are in the order ham → cheese → lettuce is reported separately. Each run's
+Whether the fillings are in the order ham → cheese → lettuce is reported separately, as is an
+optional human **looks** rating (1–5) stored in each run's `human_rating.json`. Each run's
 `result.json` holds the score, turns, wall time, token counts and API cost.
 
 ### Results so far
@@ -166,11 +167,16 @@ Whether the fillings are in the order ham → cheese → lettuce is reported sep
 Full table with per-layer results and tool usage: **[LEADERBOARD.md](LEADERBOARD.md)**
 (regenerate it with `python3 tools/leaderboard.py`).
 
-| Model | Score | Turns | Time | Cost | Run |
-|---|---|---|---|---|---|
-| Tencent HY4 Flash (reasoning: high) | **5/5** | 30 | 6 min | $0.008 | [`examples/hy4-flash-sandwich`](examples/hy4-flash-sandwich) |
-| Claude Haiku 5.5 (reasoning: high) | **5/5** | 33 | 12 min | $0.09 | [`examples/haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) |
-| DeepSeek V4.1 Flash 1017 (reasoning: high) | **3/5** | 71 | 14 min | $0.07 | [`examples/deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) |
+| Model | Score | Looks (human) | Turns | Time | Cost | Run |
+|---|---|---|---|---|---|---|
+| Tencent HY4 Flash (reasoning: high) | **5/5** | ★★★☆☆ 3/5 | 30 | 6 min | $0.008 | [`examples/hy4-flash-sandwich`](examples/hy4-flash-sandwich) |
+| Claude Haiku 5.5 (reasoning: high) | **5/5** | ★★★★★ 5/5 | 33 | 12 min | $0.09 | [`examples/haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) |
+| DeepSeek V4.1 Flash 1017 (reasoning: high) | **3/5** | ★★★★☆ 4/5 | 71 | 14 min | $0.07 | [`examples/deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) |
+
+**Looks (human)** is a separate, subjective rating of how well put together the finished sandwich looks:
+alignment, neatness, nothing hanging off. A person judges it by eye from the final render. It doesn't
+change the ranking, which uses the physics score. It records what the physics checks can't: HY4 Flash
+passes every check, but its stack is visibly askew, while Haiku's is neat.
 
 **Tencent HY4 Flash** got a first-try suction seal on four of the five items. Every carry was one
 `move_path` (up, across, down), with low releases of 1.6–3.4 cm, and it finished in half Haiku's time

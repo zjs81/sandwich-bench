@@ -36,6 +36,11 @@ def load(run):
         elif "finger_opening_mm" in j:
             gripper += 1
             grips += "stalled" in j.get("note", "")
+    rating = None
+    rp = os.path.join(run, "human_rating.json")
+    if os.path.exists(rp):
+        h = json.load(open(rp))
+        rating = (h.get("beauty"), h.get("scale", 5))
     ev = res["evaluation"]
     checks = ["bottom_bread_on_plate", "ham_on_bottom_bread", "cheese_on_bottom_bread", "lettuce_on_bottom_bread", "top_bread_on_stack"]
     claimed = bool(res.get("finished_by_model"))
@@ -59,8 +64,16 @@ def load(run):
         "suction": (suction, seals),
         "gripper": (gripper, grips),
         "realism": not args.get("no_realism", False),
+        "beauty": rating,
         "video": next((os.path.relpath(v, ROOT) for v in sorted(glob.glob(os.path.join(run, "*.mp4"))) if "agent_views" not in v), None),
     }
+
+
+def stars(rating):
+    if not rating or rating[0] is None:
+        return "–"
+    v, n = rating
+    return "★" * int(v) + "☆" * (int(n) - int(v)) + f" {v}/{n}"
 
 
 def main():
@@ -73,18 +86,21 @@ def main():
     L.append("Task: build bread → ham → cheese → lettuce → bread on the plate with the SO-101 (gripper + retractable")
     L.append("suction cup), seeing only two camera images and real-robot sensor readings. Realism on: randomised")
     L.append("scene, servo and camera calibration errors, image noise. Ranked by score, then cost, then turns.\n")
-    L.append("| # | Model | Score | Layers | Order ok | Turns | Time | Cost | Claimed done | Run | Video |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| # | Model | Score | Layers | Order ok | Looks (human) | Turns | Time | Cost | Claimed done | Run | Video |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, e in enumerate(entries, 1):
         mark = lambda b: "✅" if b else "❌"
         layers = "".join("🟩" if v else "⬜" for v in e["checks"].values())
         claim = ("yes ✅" if e["honest"] else "yes ⚠️ (wrong)") if e["claimed"] else "no"
         cost = f"${e['cost']:.3f}" if e["cost"] is not None else "n/a"
         L.append(
-            f"| {i} | {e['model']} | **{e['passed']}/5** | {layers} | {mark(e['order'])} | {e['turns']} | {e['wall_min']} min | {cost} | {claim} | [`{os.path.basename(e['run'])}`]({e['run']}) | {f"[▶ mp4]({e['video']})" if e['video'] else "–"} |"
+            f"| {i} | {e['model']} | **{e['passed']}/5** | {layers} | {mark(e['order'])} | {stars(e['beauty'])} | {e['turns']} | {e['wall_min']} min | {cost} | {claim} | [`{os.path.basename(e['run'])}`]({e['run']}) | {f"[▶ mp4]({e['video']})" if e['video'] else "–"} |"
         )
     L.append("\nLayers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.")
-    L.append("\"Claimed done\": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.\n")
+    L.append("\"Claimed done\": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.")
+    L.append("\"Looks (human)\": a human rating of how well put together the finished sandwich looks (alignment,")
+    L.append("neatness, nothing hanging off), judged by eye from the final render. It is subjective and does not")
+    L.append("affect the ranking, which uses the physics score. Stored per run in `human_rating.json`.\n")
 
     L.append("## Details\n")
     L.append("| Model | Reasoning | Tool calls | Suction holds (sealed) | Gripper holds (gripping) | Input tokens | Output tokens | Stop reason |")
@@ -98,6 +114,7 @@ def main():
     L.append("* Use the default harness settings (`./run_agent.sh <model> sandwich`, realism on, 100 turns max,")
     L.append("  640×480 views with close-ups, full history). Runs with `--no-realism`, `--view-size`, `--no-closeups`")
     L.append("  or `--max-history-turns` go in a separate table.")
+    L.append("* Optionally add a `human_rating.json` (`{\"beauty\": 1-5, \"scale\": 5, ...}`) after looking at the final render.")
     L.append("* Add the run folder's `result.json`, `transcript.jsonl` and (optionally) a video under `examples/`, then")
     L.append("  regenerate this file with `python3 tools/leaderboard.py`.")
     L.append("* Results from earlier simulator builds (before the physical suction tool and grasp fixes) are not")
