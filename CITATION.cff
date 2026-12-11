@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use Sandwich Bench, please cite it as below."
+title: "Sandwich Bench: a physics-based SO-101 robot-arm benchmark for vision-language models"
+type: software
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/zjs81/sandwich-bench"
+url: "https://github.com/zjs81/sandwich-bench"
+authors:
+  - alias: zjs81
+abstract: >-
+  Sandwich Bench is a photorealistic, physics-based benchmark in which a vision-language model controls a
+  simulated SO-101 robot arm (Blender/Cycles rendering, MuJoCo physics) through a skill library, using only
+  two camera images and real-robot sensor readings, to build a sandwich with rigid bread and cloth fillings
+  (ham, cheese, lettuce). It includes an agent harness for OpenRouter and OpenAI-compatible models, physical
+  gripper and suction-cup grasping, randomised scenes with calibration errors, automatic scoring, run
+  recordings, and a leaderboard.
+keywords:
+  - robotics
+  - benchmark
+  - vision-language models
+  - embodied AI
+  - SO-101
+  - MuJoCo
+  - Blender
+  - manipulation
+  - LLM agents
