@@ -1,0 +1,23 @@
+# dependencies / generated
+node_modules/
+dist/
+__pycache__/
+*.pyc
+blender/pylibs/
+blender/cache/
+MUJOCO_LOG.TXT
+*.blend1
+
+# local runs, logs, renders (large; may contain your own transcripts)
+harness/runs/
+harness/*.log
+frames_*/
+
+# scratch / dev-only scripts
+blender/trace_sim.py
+blender/render_test.py
+
+# secrets, just in case
+.env
+.env.*
+*.key

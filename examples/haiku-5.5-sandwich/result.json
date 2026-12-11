@@ -1,0 +1,52 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "task": "sandwich",
+  "finished_by_model": true,
+  "stop_reason": "model called finish",
+  "model_summary": "Built the sandwich on the white plate using suction-cup picks. From the bottom: bread slice (placed first, at about (0.21, 0.01)), ham (picked at about (0.156, -0.120)), cheese (picked at about (0.218, -0.126)), lettuce (picked at about (0.292, -0.060)), and the second bread slice on top (picked at about (0.265, 0.126)). Each slice was sealed with the vacuum after lowering the cup onto it, carried over the plate, and released. The final camera views show the bread on top with the green, orange and pink layers visible at the edges. The fingers are retracted and the arm is clear of the plate.",
+  "turns": 33,
+  "wall_s": 711.1,
+  "cost_usd": 0.0905,
+  "tokens": {
+    "prompt": 763158,
+    "completion": 28390
+  },
+  "evaluation": {
+    "base_slice": "bread_bottom",
+    "bottom_bread_on_plate": true,
+    "ham_on_bottom_bread": true,
+    "cheese_on_bottom_bread": true,
+    "lettuce_on_bottom_bread": true,
+    "top_bread_on_stack": true,
+    "fillings_in_order_ham_cheese_lettuce": true,
+    "score": 1.0,
+    "success": true,
+    "positions": {
+      "bread_bottom": [
+        0.2078,
+        0.0183,
+        0.0161
+      ],
+      "bread_top": [
+        0.2074,
+        0.01,
+        0.0371
+      ],
+      "ham": [
+        0.206,
+        0.0014,
+        0.0218
+      ],
+      "cheese": [
+        0.2124,
+        0.0129,
+        0.0254
+      ],
+      "lettuce": [
+        0.205,
+        0.0102,
+        0.0276
+      ]
+    }
+  }
+}

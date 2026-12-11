@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SO-ARM101 Sim</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0c0c0d; overflow: hidden; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      canvas { display: block; }
+      #hud { position: fixed; left: 16px; top: 14px; color: #e9e6df; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+      #hud h1 { margin: 0; font-size: 15px; letter-spacing: .08em; font-weight: 600; }
+      #hud .sub { font-size: 12px; opacity: .75; margin-top: 3px; font-variant-numeric: tabular-nums; }
+      #help { position: fixed; left: 16px; bottom: 14px; color: #e9e6df; font-size: 12px; opacity: .7; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.7); line-height: 1.5; }
+      #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #e9e6df; font-size: 14px; letter-spacing: .05em; background: #0c0c0d; transition: opacity .6s; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #error { color: #ff8a80; max-width: 560px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div id="loading"><div id="loadmsg">Loading SO-ARM101…</div></div>
+    <div id="hud"><h1>SO-ARM101</h1><div class="sub" id="status">—</div></div>
+    <div id="help">Drag: orbit · Right-drag: pan · Wheel: zoom · IK mode: drag the gizmo · Space: start/stop demo</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
