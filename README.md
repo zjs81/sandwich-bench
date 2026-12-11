@@ -163,10 +163,23 @@ Whether the fillings are in the order ham → cheese → lettuce is reported sep
 
 ### Results so far
 
+Full table with per-layer results and tool usage: **[LEADERBOARD.md](LEADERBOARD.md)**
+(regenerate it with `python3 tools/leaderboard.py`).
+
 | Model | Score | Turns | Time | Cost | Run |
 |---|---|---|---|---|---|
+| Tencent HY4 Flash (reasoning: high) | **5/5** | 30 | 6 min | $0.008 | [`examples/hy4-flash-sandwich`](examples/hy4-flash-sandwich) |
 | Claude Haiku 5.5 (reasoning: high) | **5/5** | 33 | 12 min | $0.09 | [`examples/haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) |
 | DeepSeek V4.1 Flash 1017 (reasoning: high) | **3/5** | 71 | 14 min | $0.07 | [`examples/deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) |
+
+**Tencent HY4 Flash** got a first-try suction seal on four of the five items. Every carry was one
+`move_path` (up, across, down), with low releases of 1.6–3.4 cm, and it finished in half Haiku's time
+for less than a tenth of the cost.
+
+![Tencent HY4 Flash building the sandwich (EEVEE render)](docs/images/hy4.gif)
+
+*Tencent HY4 Flash's 5/5 run, rendered with EEVEE at 2× speed. Full video:
+[`examples/hy4-flash-sandwich/animation_eevee.mp4`](examples/hy4-flash-sandwich/animation_eevee.mp4).*
 
 **DeepSeek V4.1 Flash** got the bottom bread, ham and cheese right.
 * **Lettuce:** it landed about 3 cm off-centre, with more than half hanging off the stack.

@@ -1,0 +1,52 @@
+{
+  "model": "tencent/hy4-flash",
+  "task": "sandwich",
+  "finished_by_model": true,
+  "stop_reason": "model called finish",
+  "model_summary": "Completed the sandwich on the white plate: bottom bread slice, ham, cheese, lettuce, and top bread slice. The gripper/cup were retracted and the arm moved clear for final inspection.",
+  "turns": 30,
+  "wall_s": 342.0,
+  "cost_usd": 0.0078,
+  "tokens": {
+    "prompt": 526823,
+    "completion": 8931
+  },
+  "evaluation": {
+    "base_slice": "bread_top",
+    "bottom_bread_on_plate": true,
+    "ham_on_bottom_bread": true,
+    "cheese_on_bottom_bread": true,
+    "lettuce_on_bottom_bread": true,
+    "top_bread_on_stack": true,
+    "fillings_in_order_ham_cheese_lettuce": true,
+    "score": 1.0,
+    "success": true,
+    "positions": {
+      "bread_bottom": [
+        0.2224,
+        -0.0127,
+        0.0353
+      ],
+      "bread_top": [
+        0.2367,
+        -0.0229,
+        0.016
+      ],
+      "ham": [
+        0.2276,
+        -0.0231,
+        0.0226
+      ],
+      "cheese": [
+        0.2444,
+        -0.0368,
+        0.0217
+      ],
+      "lettuce": [
+        0.246,
+        -0.0134,
+        0.0242
+      ]
+    }
+  }
+}

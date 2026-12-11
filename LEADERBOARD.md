@@ -1,0 +1,32 @@
+# Sandwich Bench leaderboard
+
+Task: build bread → ham → cheese → lettuce → bread on the plate with the SO-101 (gripper + retractable
+suction cup), seeing only two camera images and real-robot sensor readings. Realism on: randomised
+scene, servo and camera calibration errors, image noise. Ranked by score, then cost, then turns.
+
+| # | Model | Score | Layers | Order ok | Turns | Time | Cost | Claimed done | Run | Video |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | tencent/hy4-flash | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | 30 | 5.7 min | $0.008 | yes ✅ | [`hy4-flash-sandwich`](examples/hy4-flash-sandwich) | [▶ mp4](examples/hy4-flash-sandwich/animation_eevee.mp4) |
+| 2 | anthropic/claude-haiku-5.5 | **5/5** | 🟩🟩🟩🟩🟩 | ✅ | 33 | 11.9 min | $0.090 | yes ✅ | [`haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) | [▶ mp4](examples/haiku-5.5-sandwich/animation.mp4) |
+| 3 | deepseek/deepseek-v4.1-flash-1017 | **3/5** | 🟩🟩🟩⬜⬜ | ❌ | 71 | 13.9 min | $0.071 | yes ⚠️ (wrong) | [`deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) | [▶ mp4](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4) |
+
+Layers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.
+"Claimed done": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.
+
+## Details
+
+| Model | Reasoning | Tool calls | Suction holds (sealed) | Gripper holds (gripping) | Input tokens | Output tokens | Stop reason |
+|---|---|---|---|---|---|---|---|
+| tencent/hy4-flash | high | 33 | 5 (4) | 0 (0) | 526,823 | 8,931 | model called finish |
+| anthropic/claude-haiku-5.5 | high | 85 | 15 (5) | 0 (0) | 763,158 | 28,390 | model called finish |
+| deepseek/deepseek-v4.1-flash-1017 | high | 86 | 4 (2) | 3 (3) | 4,751,996 | 98,599 | model called finish |
+
+## Rules for adding a result
+
+* Use the default harness settings (`./run_agent.sh <model> sandwich`, realism on, 100 turns max,
+  640×480 views with close-ups, full history). Runs with `--no-realism`, `--view-size`, `--no-closeups`
+  or `--max-history-turns` go in a separate table.
+* Add the run folder's `result.json`, `transcript.jsonl` and (optionally) a video under `examples/`, then
+  regenerate this file with `python3 tools/leaderboard.py`.
+* Results from earlier simulator builds (before the physical suction tool and grasp fixes) are not
+  comparable and are not listed.
