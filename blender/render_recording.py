@@ -5,7 +5,7 @@ Every physics frame the agent produced (arm, bread, cloth, suction) is stored in
 
   # render an MP4 (headless, Cycles/OptiX)
   blender -b --python blender/render_recording.py -- --run harness/runs/<run> [--camera hero|left|right]
-        [--res 1280x720] [--samples 32] [--every 2] [--start 0] [--end N]
+        [--res 1280x720] [--samples 32] [--every 2] [--start 0] [--end N] [--engine cycles|eevee]
 
   # open it in the Blender UI to scrub/play the timeline (tool calls appear as timeline markers)
   blender --python blender/render_recording.py -- --run harness/runs/<run> --gui
@@ -30,7 +30,7 @@ from sim_core import Sim  # noqa: E402
 
 def args():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    o = {"run": None, "camera": "hero", "res": "1280x720", "samples": 32, "every": 2, "start": 0, "end": None, "gui": False}
+    o = {"run": None, "camera": "hero", "res": "1280x720", "samples": 32, "every": 2, "start": 0, "end": None, "gui": False, "engine": "cycles"}
     i = 0
     while i < len(argv):
         k = argv[i].lstrip("-")
@@ -96,13 +96,25 @@ def main():
 
     w, h = map(int, o["res"].split("x"))
     scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = w, h, 100
-    scene.cycles.samples = int(o["samples"])
-    out_dir = os.path.join(run, f"frames_{o['camera']}")
+    if o["engine"].lower() == "eevee":
+        # EEVEE: real-time rasteriser with screen-space ray tracing; ~10x faster than Cycles, slightly less physically exact
+        scene.render.engine = "BLENDER_EEVEE"
+        ee = scene.eevee
+        ee.taa_render_samples = int(o["samples"])
+        ee.use_raytracing = True
+        ee.use_shadows = True
+        if hasattr(ee, "ray_tracing_method"):
+            ee.ray_tracing_method = "SCREEN"
+        if hasattr(ee, "use_fast_gi"):
+            ee.use_fast_gi = True
+    else:
+        scene.cycles.samples = int(o["samples"])
+    out_dir = os.path.join(run, f"frames_{o['camera']}{'_eevee' if o['engine'].lower() == 'eevee' else ''}")
     os.makedirs(out_dir, exist_ok=True)
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = os.path.join(out_dir, "f_")
     bpy.ops.render.render(animation=True)
-    mp4 = os.path.join(run, f"animation_{o['camera']}.mp4")
+    mp4 = os.path.join(run, f"animation_{o['camera']}{'_eevee' if o['engine'].lower() == 'eevee' else ''}.mp4")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(scene.render.fps), "-i", os.path.join(out_dir, "f_%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", mp4],
         check=True,

@@ -163,9 +163,24 @@ Whether the fillings are in the order ham → cheese → lettuce is reported sep
 
 ### Results so far
 
-| Model | Score | Turns | Cost |
-|---|---|---|---|
-| Claude Haiku 5.5 (reasoning: high) | **5/5** | 33 | $0.09 |
+| Model | Score | Turns | Time | Cost | Run |
+|---|---|---|---|---|---|
+| Claude Haiku 5.5 (reasoning: high) | **5/5** | 33 | 12 min | $0.09 | [`examples/haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) |
+| DeepSeek V4.1 Flash 1017 (reasoning: high) | **3/5** | 71 | 14 min | $0.07 | [`examples/deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) |
+
+**DeepSeek V4.1 Flash** got the bottom bread, ham and cheese right.
+* **Lettuce:** it landed about 3 cm off-centre, with more than half hanging off the stack.
+* **Top bread:** it ended up 2.8 cm off-centre (the check allows 2.5 cm).
+* **Tool use:** it was the only model to mix tools. It picked the rigid bread with the gripper,
+  re-gripping deeper after the first grip slipped. It used suction for the floppy slices, and switched
+  the top bread to suction when its finger grip failed.
+* **Weakness:** it released slices from 4–5 cm up and judged the stack "correctly layered" from a zoomed
+  view, missing the off-centre layers.
+
+![DeepSeek V4.1 Flash run, rendered with EEVEE](docs/images/deepseek_final_frame.jpg)
+
+*Near the end of the DeepSeek run (EEVEE render): the lettuce hangs off the stack and the top bread
+still waits on the mat. Full video: [`examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4`](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4).*
 
 #### What the successful run cost
 
@@ -235,11 +250,35 @@ before the next run.
 
 There's also a **cubes** task (`./run_agent.sh <model> cubes`): stack three cubes using the gripper only.
 
+### Local models (llama.cpp, Unsloth, vLLM, Ollama…)
+
+Any OpenAI-compatible server with vision and tool calling works. For llama.cpp, start `llama-server` with
+the model's `--mmproj` and `--jinja`, plus a large enough `-c` context: runs need tens of thousands of
+tokens.
+
+```bash
+python3 harness/run_agent.py --base-url http://127.0.0.1:8080/v1 --model <name your server reports> --task sandwich
+# if the server needs a key:  --api-key ...  or  export LLM_API_KEY=...   (your OpenRouter key is never sent to it)
+```
+
+The model's thinking is recorded whether the server returns it as `reasoning` or `reasoning_content`.
+
+Options for small context windows:
+* `--view-size 448x336`
+* `--no-closeups`
+* `--max-history-turns N`
+
+These change what the model sees, so label any results that use them. The leaderboard uses the
+defaults. Also keep GPU memory in mind: the camera renders need about 1–2 GB of VRAM next to your model.
+Switching the Blender viewport to Solid shading frees the viewport's share, and the model still gets
+the same Cycles renders.
+
 ### Render a run as a video
 
 ```bash
 blender -b --python blender/render_recording.py -- --run harness/runs/<run>            # MP4, hero camera
 blender -b --python blender/render_recording.py -- --run harness/runs/<run> --camera left --res 1920x1080 --samples 64 --every 1
+blender -b --python blender/render_recording.py -- --run harness/runs/<run> --engine eevee   # ~10x faster EEVEE render
 blender --python blender/render_recording.py -- --run harness/runs/<run> --gui         # scrub it in Blender; tool calls are timeline markers
 ```
 

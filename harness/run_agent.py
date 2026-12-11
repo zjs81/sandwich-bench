@@ -34,9 +34,9 @@ import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 VIEW_W, VIEW_H = 640, 480  # what the model sees (the server renders 1280x960)
-SCALE = 2.0  # model pixel -> render pixel
+SCALE = 2.0  # model pixel -> render pixel (1280 / VIEW_W)
+CLOSEUPS = True
 
 TASKS = {
     "sandwich": (
@@ -195,11 +195,14 @@ class Vision:
         for k in ("left", "right"):
             if k in self.full:
                 v = add_rulers(self.full[k].resize((VIEW_W, VIEW_H), Image.LANCZOS))
-                out.append((f"camera '{k}' (640x480)", v))
-        for k, ft in self.fingertips.items():
+                out.append((f"camera '{k}' ({VIEW_W}x{VIEW_H})", v))
+        for k, ft in (self.fingertips.items() if CLOSEUPS else []):
             r = max(60, ft["radius_px"])
             box = (ft["u"] - r, ft["v"] - r, ft["u"] + r, ft["v"] + r)
-            out.append(self.make_crop(k, box, label=f"tool close-up, camera '{k}'"))
+            try:
+                out.append(self.make_crop(k, box, label=f"tool close-up, camera '{k}'"))
+            except ValueError:
+                pass  # the tool is outside this camera's view: no close-up
         return out
 
     def make_crop(self, cam, box_full, label, out_size=320):
@@ -295,9 +298,12 @@ class Agent:
         os.makedirs(self.run_dir, exist_ok=True)
         self.sim = SimClient(args.host, args.port)
         self.vis = Vision(self.run_dir)
-        self.key = os.environ.get("OPENROUTER_API_KEY")
-        if not self.key:
-            raise SystemExit("Set OPENROUTER_API_KEY")
+        self.local = bool(args.base_url) and "openrouter.ai" not in args.base_url
+        self.url = (args.base_url.rstrip("/") if args.base_url else "https://openrouter.ai/api/v1") + "/chat/completions"
+        # never send the OpenRouter key to a different server
+        self.key = args.api_key or os.environ.get("LLM_API_KEY") or (None if self.local else os.environ.get("OPENROUTER_API_KEY"))
+        if not self.key and not self.local:
+            raise SystemExit("Set OPENROUTER_API_KEY (or use --base-url for a local OpenAI-compatible server)")
         self.messages = []
         self.image_turn = {}  # message index -> model turn the images belong to
         self.cost = 0.0
@@ -365,9 +371,18 @@ class Agent:
 
     # -------------------------------------------------- context management
     def context(self, turn):
-        """Keep images only from the two most recent model turns; text history is kept in full."""
+        """Keep images only from the two most recent model turns; text history is kept in full
+        (or only the last --max-history-turns turns, for small local models)."""
+        msgs = list(enumerate(self.messages))
+        if self.a.max_history_turns:
+            # keep the task + initial observation, then the last N assistant turns with their tool results/images
+            starts = [i for i, m in msgs if m["role"] == "assistant"]
+            if len(starts) > self.a.max_history_turns:
+                cut = starts[-self.a.max_history_turns]
+                head = [(i, m) for i, m in msgs if i < starts[0]]
+                msgs = head + [(i, m) for i, m in msgs if i >= cut]
         out = []
-        for i, m in enumerate(self.messages):
+        for i, m in msgs:
             if i in self.image_turn and self.image_turn[i] < turn - 2 and isinstance(m["content"], list):
                 parts = [p if p["type"] == "text" else {"type": "text", "text": "[older image removed]"} for p in m["content"]]
                 out.append({**m, "content": parts})
@@ -379,23 +394,25 @@ class Agent:
     def chat(self, turn):
         body = {
             "model": self.a.model,
-            "messages": [{"role": "system", "content": SYSTEM.replace("{TOOL}", TOOL_TEXT["suction" if self.a.task == "sandwich" else "jaw"])}] + self.context(turn),
+            "messages": [{"role": "system", "content": SYSTEM.replace("{TOOL}", TOOL_TEXT["suction" if self.a.task == "sandwich" else "jaw"]).replace("640x480", f"{VIEW_W}x{VIEW_H}")}] + self.context(turn),
             "tools": TOOLS,
             "tool_choice": "auto",
             "max_tokens": self.a.max_tokens,
-            "usage": {"include": True},
         }
-        if self.a.reasoning:
+        if not self.local:
+            body["usage"] = {"include": True}  # OpenRouter cost reporting
+        if self.a.reasoning and not self.local:
             body["reasoning"] = {"effort": self.a.reasoning}
         if self.a.temperature is not None:
             body["temperature"] = self.a.temperature
         data = json.dumps(body).encode()
         for attempt in range(6):
-            req = urllib.request.Request(
-                OPENROUTER_URL,
-                data=data,
-                headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json", "X-Title": "SO-101 sim agent harness"},
-            )
+            headers = {"Content-Type": "application/json"}
+            if self.key:
+                headers["Authorization"] = f"Bearer {self.key}"
+            if not self.local:
+                headers["X-Title"] = "SO-101 sim agent harness"
+            req = urllib.request.Request(self.url, data=data, headers=headers)
             try:
                 with urllib.request.urlopen(req, timeout=600) as r:
                     resp = json.loads(r.read())
@@ -447,7 +464,9 @@ class Agent:
             if msg.get("reasoning_details"):
                 keep["reasoning_details"] = msg["reasoning_details"]
             self.messages.append(keep)
-            self.record("assistant", turn=turn, content=text, tool_calls=calls, reasoning=msg.get("reasoning"))
+            # OpenRouter returns thinking as "reasoning"; llama.cpp / vLLM style servers as "reasoning_content"
+            reasoning = msg.get("reasoning") or msg.get("reasoning_content")
+            self.record("assistant", turn=turn, content=text, tool_calls=calls, reasoning=reasoning)
             if text:
                 self.say(f"[{turn}] model: {text[:300]}")
             if not calls:
@@ -482,7 +501,12 @@ class Agent:
                 break
             names = {c["function"]["name"] for c in calls}
             if moved or "observe" in names or extra:
-                self.observation_message(turn, "Observation after your actions." if moved else "Requested images.", extra)
+                try:
+                    self.observation_message(turn, "Observation after your actions." if moved else "Requested images.", extra)
+                except RuntimeError as e:  # simulator/renderer failure (e.g. GPU out of memory): end the run cleanly
+                    stop_reason = f"simulator error: {e}"[:400]
+                    self.say("stopping:", stop_reason)
+                    break
             if time.time() - t0 > a.time_limit:
                 self.say("time limit reached")
                 stop_reason = "time limit"
@@ -519,7 +543,12 @@ class Agent:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", required=True, help="OpenRouter model id with image input + tool calling, e.g. openai/gpt-5.1, google/gemini-3-pro, anthropic/claude-sonnet-5.5")
+    p.add_argument("--model", required=True, help="model id: an OpenRouter id (e.g. anthropic/claude-haiku-5.5), or whatever your local server calls the model")
+    p.add_argument("--base-url", default=None, help="OpenAI-compatible endpoint base, e.g. http://127.0.0.1:8080/v1 for llama-server (default: OpenRouter)")
+    p.add_argument("--api-key", default=None, help="API key for --base-url servers that need one (or set LLM_API_KEY)")
+    p.add_argument("--view-size", default="640x480", help="camera image size sent to the model, e.g. 448x336 for small local models")
+    p.add_argument("--no-closeups", action="store_true", help="do not attach the automatic tool close-up crops (fewer images per turn)")
+    p.add_argument("--max-history-turns", type=int, default=0, help="keep only the last N turns of history (0 = all); helps small context windows")
     p.add_argument("--task", default="sandwich", choices=sorted(TASKS))
     p.add_argument("--instruction", help="override the task instruction text")
     p.add_argument("--reasoning", default="high", help="reasoning effort (low/medium/high, or '' to omit)")
@@ -534,6 +563,10 @@ def main():
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--runs", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs"))
     a = p.parse_args()
+    global VIEW_W, VIEW_H, SCALE, CLOSEUPS
+    VIEW_W, VIEW_H = map(int, a.view_size.lower().split("x"))
+    SCALE = 1280.0 / VIEW_W
+    CLOSEUPS = not a.no_closeups
     if not a.reasoning:
         a.reasoning = None
     Agent(a).run()

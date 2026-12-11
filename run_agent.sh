@@ -11,7 +11,7 @@ shift $(( $# >= 2 ? 2 : 1 ))
 HEADLESS=0
 if [[ "${1:-}" == "--headless" ]]; then HEADLESS=1; shift; fi
 PORT=${SO101_PORT:-8765}
-: "${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY first}"
+if [[ " $* " != *" --base-url "* ]]; then : "${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY first (or pass --base-url for a local server)}"; fi
 if ! (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
   if [[ $HEADLESS == 1 ]]; then
     blender -b --python blender/so101_sim.py -- --task "$TASK" --agent "$PORT" > harness/blender_server.log 2>&1 &
