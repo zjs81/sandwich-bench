@@ -177,10 +177,10 @@ Whether the fillings are in the order ham → cheese → lettuce is reported sep
 * **Weakness:** it released slices from 4–5 cm up and judged the stack "correctly layered" from a zoomed
   view, missing the off-centre layers.
 
-![DeepSeek V4.1 Flash run, rendered with EEVEE](docs/images/deepseek_final_frame.jpg)
+![DeepSeek V4.1 Flash building the sandwich (EEVEE render)](docs/images/deepseek.gif)
 
-*Near the end of the DeepSeek run (EEVEE render): the lettuce hangs off the stack and the top bread
-still waits on the mat. Full video: [`examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4`](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4).*
+*DeepSeek V4.1 Flash's run, rendered with EEVEE at 2× speed. Watch the lettuce land off-centre and
+hang off the stack. Full video: [`examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4`](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4).*
 
 #### What the successful run cost
 
