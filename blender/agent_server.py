@@ -362,26 +362,46 @@ def _make_token():
     return tok
 
 
+AUTH_TIMEOUT_S = 5.0  # an unauthenticated client must send a valid request within this time
+MAX_LINE = 1 << 20  # 1 MiB per request line
+
+
 def _serve(port):
+    import hmac
+
     token = _make_token()
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", port))
-    srv.listen(1)
+    srv.listen(4)
     print(f"[SO-101 agent] listening on 127.0.0.1:{port}")
     while True:
-        conn, _ = srv.accept()
-        _state["STATE"]["agent_control"] = True
-        f = conn.makefile("rwb")
         try:
-            for line in f:
-                req = json.loads(line)
-                import hmac
-
-                if not hmac.compare_digest(str(req.get("token", "")), token):
-                    f.write((json.dumps({"id": req.get("id"), "ok": False, "error": "unauthorized"}) + "\n").encode())
+            conn, _ = srv.accept()
+        except OSError:
+            continue
+        authed = False
+        try:
+            # until the client authenticates, it gets a short deadline (an idle socket cannot block the server)
+            conn.settimeout(AUTH_TIMEOUT_S)
+            f = conn.makefile("rwb")
+            while True:
+                line = f.readline(MAX_LINE)
+                if not line:
+                    break
+                try:
+                    req = json.loads(line)
+                except ValueError:
+                    req = None
+                if not isinstance(req, dict) or not hmac.compare_digest(str(req.get("token", "")), token):
+                    rid = req.get("id") if isinstance(req, dict) else None
+                    f.write((json.dumps({"id": rid, "ok": False, "error": "unauthorized"}) + "\n").encode())
                     f.flush()
                     break
+                if not authed:
+                    authed = True
+                    conn.settimeout(None)  # long-running skills/renders are fine once authenticated
+                    _state["STATE"]["agent_control"] = True
                 done = threading.Event()
                 box = {"req": req, "out": {}, "done": done}
                 _requests.put(box)
@@ -389,11 +409,15 @@ def _serve(port):
                 resp = {"id": req.get("id"), "ok": "error" not in box["out"], **box["out"]}
                 f.write((json.dumps(resp) + "\n").encode())
                 f.flush()
-        except (ConnectionError, OSError, json.JSONDecodeError) as e:
-            print("[SO-101 agent] connection closed:", e)
+        except Exception as e:  # never let one bad client kill the server thread
+            print("[SO-101 agent] connection closed:", type(e).__name__, e)
         finally:
-            conn.close()
-            _state["STATE"]["agent_control"] = False
+            try:
+                conn.close()
+            except OSError:
+                pass
+            if authed:
+                _state["STATE"]["agent_control"] = False
 
 
 def _pump():
