@@ -1,0 +1,54 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "task": "sandwich",
+  "finished_by_model": false,
+  "stop_reason": "max_turns",
+  "model_summary": "",
+  "turns": 80,
+  "wall_s": 1386.7,
+  "active_s": 1386.7,
+  "api_lost_s": 0.0,
+  "cost_usd": 0.1157,
+  "tokens": {
+    "prompt": 5761511,
+    "completion": 86716
+  },
+  "evaluation": {
+    "base_slice": "bread_top",
+    "bottom_bread_on_plate": true,
+    "ham_on_bottom_bread": true,
+    "cheese_on_bottom_bread": false,
+    "lettuce_on_bottom_bread": false,
+    "top_bread_on_stack": false,
+    "fillings_in_order_ham_cheese_lettuce": false,
+    "score": 0.4,
+    "success": false,
+    "positions": {
+      "bread_bottom": [
+        0.1528,
+        0.129,
+        0.0084
+      ],
+      "bread_top": [
+        0.2212,
+        -0.0015,
+        0.0163
+      ],
+      "ham": [
+        0.2175,
+        -0.0066,
+        0.0244
+      ],
+      "cheese": [
+        0.2274,
+        -0.1448,
+        0.0412
+      ],
+      "lettuce": [
+        0.3007,
+        -0.0476,
+        0.0018
+      ]
+    }
+  }
+}

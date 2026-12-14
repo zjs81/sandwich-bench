@@ -1,0 +1,7 @@
+{
+  "beauty": null,
+  "scale": 5,
+  "na_reason": "DNF: the model did not finish within the 80-turn limit, so there is no finished sandwich to rate.",
+  "criterion": "How well put together the finished sandwich looks (alignment, neatness, nothing hanging off), judged by eye from the final render.",
+  "rater": "maintainer"
+}
