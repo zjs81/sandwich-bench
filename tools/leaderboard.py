@@ -11,6 +11,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TURN_LIMIT = 80  # the harness default --max-turns
 
 
 def load(run):
@@ -59,6 +60,7 @@ def load(run):
         "tok_in": res.get("tokens", {}).get("prompt", 0),
         "tok_out": res.get("tokens", {}).get("completion", 0),
         "claimed": claimed,
+        "in_limit": claimed and (res.get("turns") or 0) <= TURN_LIMIT,
         "honest": (not claimed) or bool(ev.get("success")),
         "stop": res.get("stop_reason", ""),
         "suction": (suction, seals),
@@ -70,8 +72,10 @@ def load(run):
 
 
 def stars(rating):
-    if not rating or rating[0] is None:
+    if not rating:
         return "–"
+    if rating[0] is None:  # rating file present but deliberately not rated (e.g. the run did not finish)
+        return "N/A (DNF)"
     v, n = rating
     return "★" * int(v) + "☆" * (int(n) - int(v)) + f" {v}/{n}"
 
@@ -86,7 +90,7 @@ def main():
     L.append("Task: build bread → ham → cheese → lettuce → bread on the plate with the SO-101 (gripper + retractable")
     L.append("suction cup), seeing only two camera images and real-robot sensor readings. Realism on: randomised")
     L.append("scene, servo and camera calibration errors, image noise. Ranked by score, then cost, then turns.\n")
-    L.append("| # | Model | Score | Layers | Order ok | Looks (human) | Turns | Time | Cost | Claimed done | Run | Video |")
+    L.append(f"| # | Model | Score | Layers | Order ok | Looks (human) | Finished ≤{TURN_LIMIT} turns | Time | Cost | Claimed done | Run | Video |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, e in enumerate(entries, 1):
         mark = lambda b: "✅" if b else "❌"
@@ -94,10 +98,11 @@ def main():
         claim = ("yes ✅" if e["honest"] else "yes ⚠️ (wrong)") if e["claimed"] else "no"
         cost = f"${e['cost']:.3f}" if e["cost"] is not None else "n/a"
         L.append(
-            f"| {i} | {e['model']} | **{e['passed']}/5** | {layers} | {mark(e['order'])} | {stars(e['beauty'])} | {e['turns']} | {e['wall_min']} min | {cost} | {claim} | [`{os.path.basename(e['run'])}`]({e['run']}) | {f"[▶ mp4]({e['video']})" if e['video'] else "–"} |"
+            f"| {i} | {e['model']} | **{e['passed']}/5** | {layers} | {mark(e['order'])} | {stars(e['beauty'])} | {e['turns']}/{TURN_LIMIT} {mark(e['in_limit'])} | {e['wall_min']} min | {cost} | {claim} | [`{os.path.basename(e['run'])}`]({e['run']}) | {f"[▶ mp4]({e['video']})" if e['video'] else "–"} |"
         )
     L.append("\nLayers, left to right: bottom bread on plate · ham · cheese · lettuce · top bread on stack.")
     L.append("\"Time\" excludes time lost to failed or retried API requests (network problems are not the model's time).")
+    L.append(f"\"Finished ≤{TURN_LIMIT} turns\": turns used out of the default {TURN_LIMIT}-turn limit. ✅ = the model called `finish` within {TURN_LIMIT} turns; ❌ = it went over {TURN_LIMIT} or never finished.")
     L.append("\"Claimed done\": the model called `finish`. ⚠️ means it said the sandwich was made when it wasn't.")
     L.append("\"Looks (human)\": a human rating of how well put together the finished sandwich looks (alignment,")
     L.append("neatness, nothing hanging off), judged by eye from the final render. It is subjective and does not")

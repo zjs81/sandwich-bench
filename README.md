@@ -173,6 +173,7 @@ Full table with per-layer results and tool usage: **[LEADERBOARD.md](LEADERBOARD
 | MiniMax M3.1 Flash (reasoning: high) | **5/5** | ★★★★★ 5/5 | 49 | 12 min | $0.07 | [`examples/minimax-m3.1-flash-sandwich`](examples/minimax-m3.1-flash-sandwich) |
 | Claude Haiku 5.5 (reasoning: high) | **5/5** | ★★★★★ 5/5 | 33 | 12 min | $0.09 | [`examples/haiku-5.5-sandwich`](examples/haiku-5.5-sandwich) |
 | DeepSeek V4.1 Flash 1017 (reasoning: high) | **3/5** | ★★★★☆ 4/5 | 71 | 14 min | $0.07 | [`examples/deepseek-v4.1-flash-sandwich`](examples/deepseek-v4.1-flash-sandwich) |
+| DeepSeek V4.1 Flash 1214 (reasoning: high) | **2/5** | N/A (DNF) | 80 (limit, DNF) | 23 min | $0.12 | [`examples/deepseek-v4.1-flash-1214-sandwich`](examples/deepseek-v4.1-flash-1214-sandwich) |
 
 **Looks (human)** is a separate, subjective rating of how well put together the finished sandwich looks:
 alignment, neatness, nothing hanging off. A person judges it by eye from the final render. It doesn't
@@ -210,6 +211,20 @@ touching anything, then used suction for every item.
 
 *DeepSeek V4.1 Flash's run, rendered with EEVEE at 2× speed. Watch the lettuce land off-centre and
 hang off the stack. Full video: [`examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4`](examples/deepseek-v4.1-flash-sandwich/animation_eevee.mp4).*
+
+**DeepSeek V4.1 Flash 1214** did not finish (DNF): it hit the 80-turn limit while lifting the cheese,
+with the bottom bread on the plate and the ham on it. It has no looks rating, since there is no finished
+sandwich to judge.
+* **Self-correction:** unlike 1017, it noticed its own mistakes. When the ham's release pushed the
+  bottom bread about 4 cm off the plate, it moved the ham back to the mat, re-centred the bread and
+  placed the ham again, flat and centred.
+* **Weakness:** each recovery cost about 30 turns, and it spent its first 20 turns only measuring. The
+  blow-off puff on release kept shoving the light, floppy slices around.
+
+![DeepSeek V4.1 Flash 1214 attempting the sandwich (EEVEE render)](docs/images/deepseek-1214.gif)
+
+*DeepSeek V4.1 Flash 1214's run, rendered with EEVEE at 2× speed. Watch the ham's release drag the bread
+off-centre, and the recovery. Full video: [`examples/deepseek-v4.1-flash-1214-sandwich/animation_eevee.mp4`](examples/deepseek-v4.1-flash-1214-sandwich/animation_eevee.mp4).*
 
 #### What the successful run cost
 
